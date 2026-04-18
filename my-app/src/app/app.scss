@@ -1,0 +1,100 @@
+:host {
+	display: block;
+	min-height: 100dvh;
+	color: #e7eef7;
+}
+
+.app-shell {
+	min-height: 100dvh;
+	background:
+		radial-gradient(circle at 20% 0%, rgb(29 78 216 / 35%), transparent 45%),
+		radial-gradient(circle at 100% 100%, rgb(16 185 129 / 20%), transparent 40%),
+		#0b1220;
+}
+
+.top-nav {
+	position: sticky;
+	top: 0;
+	z-index: 5;
+	display: grid;
+	grid-template-columns: minmax(200px, 1.3fr) auto minmax(300px, 2fr);
+	gap: 1rem;
+	align-items: center;
+	padding: 1rem 1.25rem;
+	border-bottom: 1px solid rgb(148 163 184 / 20%);
+	backdrop-filter: blur(8px);
+	background: rgb(11 18 32 / 85%);
+}
+
+.brand h1 {
+	margin: 0;
+	font-size: 1.2rem;
+	letter-spacing: 0.02em;
+}
+
+.subtitle {
+	margin: 0.25rem 0 0;
+	color: #9fb2c8;
+	font-size: 0.85rem;
+}
+
+.nav-links {
+	display: flex;
+	gap: 0.65rem;
+}
+
+.nav-links a {
+	padding: 0.4rem 0.8rem;
+	border-radius: 999px;
+	color: #d4deea;
+	text-decoration: none;
+	border: 1px solid rgb(148 163 184 / 30%);
+}
+
+.nav-links a.active {
+	background: #1d4ed8;
+	border-color: #1d4ed8;
+}
+
+.status-area {
+	display: flex;
+	justify-content: end;
+	gap: 0.8rem;
+	font-size: 0.8rem;
+	color: #aac1d7;
+	flex-wrap: wrap;
+}
+
+.status-area .ok,
+.status-area .warn {
+	border-radius: 999px;
+	padding: 0.15rem 0.6rem;
+	font-weight: 600;
+}
+
+.status-area .ok {
+	background: rgb(16 185 129 / 30%);
+	color: #a7f3d0;
+}
+
+.status-area .warn {
+	background: rgb(245 158 11 / 25%);
+	color: #fde68a;
+}
+
+.shell-content {
+	padding: 1.4rem;
+	max-width: 1400px;
+	margin: 0 auto;
+}
+
+@media (max-width: 960px) {
+	.top-nav {
+		grid-template-columns: 1fr;
+		align-items: start;
+	}
+
+	.status-area {
+		justify-content: start;
+	}
+}

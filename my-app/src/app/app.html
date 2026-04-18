@@ -1,0 +1,29 @@
+<div class="app-shell">
+  <header class="top-nav" role="banner">
+    <div class="brand">
+      <h1>{{ title }}</h1>
+      <p class="subtitle">{{ subtitle }}</p>
+    </div>
+
+    <nav aria-label="Primary navigation" class="nav-links">
+      <a routerLink="/route-selector" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Route Selector</a>
+      <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+      <a routerLink="/settings" routerLinkActive="active">Settings</a>
+    </nav>
+
+    <section class="status-area" aria-live="polite">
+      <span [class.ok]="status().isHealthy" [class.warn]="!status().isHealthy">
+        {{ status().isHealthy ? 'Online' : 'Attention Needed' }}
+      </span>
+      <span>{{ status().message }}</span>
+      <span>API: {{ activeApiBaseUrl() }}</span>
+      @if (status().lastUpdated) {
+        <span>Updated {{ status().lastUpdated | date: 'HH:mm:ss' }}</span>
+      }
+    </section>
+  </header>
+
+  <main class="shell-content" role="main">
+    <router-outlet />
+  </main>
+</div>
