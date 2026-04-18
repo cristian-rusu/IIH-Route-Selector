@@ -41,7 +41,7 @@ interface AxisLabel {
         <svg viewBox="0 0 320 170" role="img" [attr.aria-label]="widget().title">
           @for (tick of yAxisTicks(); track tick.value) {
             <line x1="30" [attr.y1]="tick.y" x2="300" [attr.y2]="tick.y" class="tick-line" />
-            <text x="26" [attr.y]="tick.y + 3" class="tick-label">{{ formatValue(tick.value) }}</text>
+            <text x="26" [attr.y]="tick.y + 3" [attr.class]="'tick-label ' + valueClass(tick.value)">{{ formatValue(tick.value) }}</text>
           }
 
           <line x1="30" y1="10" x2="30" y2="145" class="axis" />
@@ -72,7 +72,7 @@ interface AxisLabel {
               <circle
                 [attr.cx]="buildPoint(value, valueIndex, series.values.length).x"
                 [attr.cy]="buildPoint(value, valueIndex, series.values.length).y"
-                [attr.fill]="palette[seriesIndex % palette.length]"
+                [attr.fill]="valueColor(value)"
                 r="3"
                 class="point"
                 (mouseenter)="showPointTooltip($event, series.name, value, valueIndex)"
@@ -102,7 +102,11 @@ interface AxisLabel {
       </div>
 
       <div class="axis-labels">
-        <span>{{ widget().options.yAxisLabel }} ({{ widget().options.minY }}-{{ widget().options.maxY }})</span>
+        <span>
+          {{ widget().options.yAxisLabel }}
+          <span class="min-label">Min {{ formatValue(widget().options.minY) }}</span>
+          <span class="max-label">Max {{ formatValue(widget().options.maxY) }}</span>
+        </span>
         <span>{{ widget().options.xAxisLabel }}</span>
       </div>
 
@@ -110,7 +114,7 @@ interface AxisLabel {
         <span>
           Y ticks:
           @for (tick of yAxisTicks(); track tick.value) {
-            {{ formatValue(tick.value) }}@if (!$last) {, }
+            <span [class]="'value-chip ' + valueClass(tick.value)">{{ formatValue(tick.value) }}</span>@if (!$last) {, }
           }
         </span>
         <span>
@@ -137,11 +141,11 @@ interface AxisLabel {
           <li>
             <strong>{{ series.name }}</strong>
             <span>
-              Latest {{ formatValue(seriesSummaries()[seriesIndex].latest) }} {{ widget().options.unit }} | Avg
-              {{ formatValue(seriesSummaries()[seriesIndex].avg) }} | Min
-              {{ formatValue(seriesSummaries()[seriesIndex].min) }} | Max
-              {{ formatValue(seriesSummaries()[seriesIndex].max) }} | Delta
-              {{ formatValue(seriesSummaries()[seriesIndex].delta) }}
+              Latest <span [class]="'value-chip ' + valueClass(seriesSummaries()[seriesIndex].latest)">{{ formatValue(seriesSummaries()[seriesIndex].latest) }}</span> {{ widget().options.unit }} |
+              Avg <span [class]="'value-chip ' + valueClass(seriesSummaries()[seriesIndex].avg)">{{ formatValue(seriesSummaries()[seriesIndex].avg) }}</span> |
+              <span class="min-label">Min <span [class]="'value-chip ' + valueClass(seriesSummaries()[seriesIndex].min)">{{ formatValue(seriesSummaries()[seriesIndex].min) }}</span></span> |
+              <span class="max-label">Max <span [class]="'value-chip ' + valueClass(seriesSummaries()[seriesIndex].max)">{{ formatValue(seriesSummaries()[seriesIndex].max) }}</span></span> |
+              Delta <span [class]="'value-chip ' + valueClass(seriesSummaries()[seriesIndex].delta)">{{ formatValue(seriesSummaries()[seriesIndex].delta) }}</span>
             </span>
           </li>
         }
@@ -223,12 +227,59 @@ interface AxisLabel {
       margin-top: 0.2rem;
     }
 
+    .min-label,
+    .max-label {
+      display: inline-block;
+      margin-left: 0.28rem;
+      border-radius: 999px;
+      padding: 0.06rem 0.38rem;
+      font-weight: 700;
+    }
+
+    .min-label {
+      border: 1px solid rgb(34 197 94 / 45%);
+      background: rgb(34 197 94 / 16%);
+      color: #bbf7d0;
+    }
+
+    .max-label {
+      border: 1px solid rgb(239 68 68 / 45%);
+      background: rgb(239 68 68 / 16%);
+      color: #fecaca;
+    }
+
     .axis-info {
       margin-top: 0.2rem;
       display: grid;
       gap: 0.14rem;
       color: #cbd5e1;
       font-size: 0.7rem;
+    }
+
+    .value-chip {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 0.02rem 0.3rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .value-good {
+      color: #bbf7d0;
+      fill: #bbf7d0;
+      background: rgb(34 197 94 / 14%);
+    }
+
+    .value-bad {
+      color: #fde68a;
+      fill: #fde68a;
+      background: rgb(245 158 11 / 14%);
+    }
+
+    .value-danger {
+      color: #fecaca;
+      fill: #fecaca;
+      background: rgb(239 68 68 / 14%);
     }
 
     .legend {
@@ -405,6 +456,32 @@ export class LineWidgetComponent {
 
   formatValue(value: number): string {
     return Number.isInteger(value) ? value.toString() : value.toFixed(2);
+  }
+
+  valueClass(value: number): string {
+    const ratio = this.percentOfRange(value);
+    if (ratio >= 85) {
+      return 'value-danger';
+    }
+
+    if (ratio >= 60) {
+      return 'value-bad';
+    }
+
+    return 'value-good';
+  }
+
+  valueColor(value: number): string {
+    const statusClass = this.valueClass(value);
+    if (statusClass === 'value-danger') {
+      return '#ef4444';
+    }
+
+    if (statusClass === 'value-bad') {
+      return '#f59e0b';
+    }
+
+    return '#22c55e';
   }
 
   showPointTooltip(event: MouseEvent, seriesName: string, value: number, valueIndex: number): void {
