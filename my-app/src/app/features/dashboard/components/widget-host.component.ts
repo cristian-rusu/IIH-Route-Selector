@@ -16,6 +16,13 @@ import { InvalidWidgetComponent } from '../widgets/invalid-widget.component';
       <ng-container *ngComponentOutlet="componentType(); inputs: { widget: widget() }"></ng-container>
     }
   `,
+  styles: `
+    :host {
+      display: flex;
+      width: 100%;
+      height: 100%;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class WidgetHostComponent {

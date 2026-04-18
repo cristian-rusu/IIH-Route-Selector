@@ -42,16 +42,10 @@ interface DashboardViewModel {
 
         <section
           class="widget-grid"
-          [style.grid-template-columns]="'repeat(' + vm.dashboard.layout.columns + ', minmax(0, 1fr))'"
-          [style.grid-auto-rows.px]="resolveGridRowHeight(vm.dashboard.layout.rowHeight)"
           aria-label="Dashboard widgets"
         >
           @for (widget of vm.dashboard.widgets; track widget.id) {
-            <article
-              class="widget-tile"
-              [style.grid-column]="(widget.layout.col + 1) + ' / span ' + widget.layout.colSpan"
-              [style.grid-row]="(widget.layout.row + 1) + ' / span ' + widget.layout.rowSpan"
-            >
+            <article class="widget-tile">
               <app-widget-host [widget]="widget" />
             </article>
           }
@@ -116,15 +110,22 @@ interface DashboardViewModel {
 
     .widget-grid {
       display: grid;
-      column-gap: 0.62rem;
-      row-gap: 0.88rem;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-auto-rows: 420px;
+      gap: 1rem;
       align-items: stretch;
+      align-content: start;
+      max-height: calc(100dvh - 230px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 0.2rem;
     }
 
     .widget-tile {
       min-width: 0;
-      min-height: 0;
+      min-height: 420px;
       display: flex;
+      overflow: hidden;
     }
 
     .error-banner {
@@ -138,13 +139,10 @@ interface DashboardViewModel {
 
     @media (max-width: 900px) {
       .widget-grid {
-        grid-template-columns: 1fr !important;
-        grid-auto-rows: auto !important;
-      }
-
-      .widget-tile {
-        grid-column: auto !important;
-        grid-row: auto !important;
+        grid-template-columns: 1fr;
+        grid-auto-rows: 420px;
+        max-height: none;
+        overflow: visible;
       }
     }
   `,
@@ -179,10 +177,6 @@ export class DashboardPageComponent {
 
   refresh(): void {
     this.refreshTrigger.next();
-  }
-
-  resolveGridRowHeight(configuredRowHeight: number): number {
-    return Math.max(152, configuredRowHeight);
   }
 
   private createEmptyDashboard(): DashboardPayload {

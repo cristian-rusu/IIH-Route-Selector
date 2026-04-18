@@ -22,7 +22,7 @@ export const DASHBOARD_STATIC_PAYLOAD_DTO: DashboardPayloadDto = {
       layout: {
         col: 0,
         row: 0,
-        colSpan: 8,
+        colSpan: 6,
         rowSpan: 2
       },
       options: {
@@ -36,6 +36,36 @@ export const DASHBOARD_STATIC_PAYLOAD_DTO: DashboardPayloadDto = {
       },
       data: {
         labels: ['09:30', '09:40', '09:50', '10:00', '10:10', '10:20', '10:30'],
+        intervalHoverMetrics: {
+          '09:30': [
+            { label: 'Pressure', value: 3.2, unit: 'bar' },
+            { label: 'Temperature', value: 20, unit: 'C' }
+          ],
+          '09:40': [
+            { label: 'Pressure', value: 4.8, unit: 'bar' },
+            { label: 'Temperature', value: 28, unit: 'C' }
+          ],
+          '09:50': [
+            { label: 'Pressure', value: 7.1, unit: 'bar' },
+            { label: 'Temperature', value: 41, unit: 'C' }
+          ],
+          '10:00': [
+            { label: 'Pressure', value: 10.4, unit: 'bar' },
+            { label: 'Temperature', value: 56, unit: 'C' }
+          ],
+          '10:10': [
+            { label: 'Pressure', value: 13.3, unit: 'bar' },
+            { label: 'Temperature', value: 68, unit: 'C' }
+          ],
+          '10:20': [
+            { label: 'Pressure', value: 16.2, unit: 'bar' },
+            { label: 'Temperature', value: 76, unit: 'C' }
+          ],
+          '10:30': [
+            { label: 'Pressure', value: 19.5, unit: 'bar' },
+            { label: 'Temperature', value: 80, unit: 'C' }
+          ]
+        },
         series: [
           {
             name: 'Pressure',
@@ -52,7 +82,7 @@ export const DASHBOARD_STATIC_PAYLOAD_DTO: DashboardPayloadDto = {
       layout: {
         col: 0,
         row: 2,
-        colSpan: 8,
+        colSpan: 6,
         rowSpan: 2
       },
       options: {
@@ -66,6 +96,36 @@ export const DASHBOARD_STATIC_PAYLOAD_DTO: DashboardPayloadDto = {
       },
       data: {
         labels: ['09:30', '09:40', '09:50', '10:00', '10:10', '10:20', '10:30'],
+        intervalHoverMetrics: {
+          '09:30': [
+            { label: 'Pressure', value: 3.2, unit: 'bar' },
+            { label: 'Temperature', value: 20, unit: 'C' }
+          ],
+          '09:40': [
+            { label: 'Pressure', value: 4.8, unit: 'bar' },
+            { label: 'Temperature', value: 28, unit: 'C' }
+          ],
+          '09:50': [
+            { label: 'Pressure', value: 7.1, unit: 'bar' },
+            { label: 'Temperature', value: 41, unit: 'C' }
+          ],
+          '10:00': [
+            { label: 'Pressure', value: 10.4, unit: 'bar' },
+            { label: 'Temperature', value: 56, unit: 'C' }
+          ],
+          '10:10': [
+            { label: 'Pressure', value: 13.3, unit: 'bar' },
+            { label: 'Temperature', value: 68, unit: 'C' }
+          ],
+          '10:20': [
+            { label: 'Pressure', value: 16.2, unit: 'bar' },
+            { label: 'Temperature', value: 76, unit: 'C' }
+          ],
+          '10:30': [
+            { label: 'Pressure', value: 19.5, unit: 'bar' },
+            { label: 'Temperature', value: 80, unit: 'C' }
+          ]
+        },
         series: [
           {
             name: 'Temperature',
@@ -80,9 +140,9 @@ export const DASHBOARD_STATIC_PAYLOAD_DTO: DashboardPayloadDto = {
       title: 'Current Tank Level',
       subtitle: 'Live fill level',
       layout: {
-        col: 8,
+        col: 6,
         row: 0,
-        colSpan: 4,
+        colSpan: 6,
         rowSpan: 2
       },
       options: {
@@ -106,9 +166,9 @@ export const DASHBOARD_STATIC_PAYLOAD_DTO: DashboardPayloadDto = {
       title: 'Average Pressure by Phase',
       subtitle: 'Process comparison',
       layout: {
-        col: 8,
+        col: 6,
         row: 2,
-        colSpan: 4,
+        colSpan: 6,
         rowSpan: 2
       },
       options: {

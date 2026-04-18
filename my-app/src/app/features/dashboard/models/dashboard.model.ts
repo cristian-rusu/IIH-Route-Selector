@@ -19,6 +19,12 @@ export interface ChartSeries {
   readonly values: readonly number[];
 }
 
+export interface IntervalHoverMetric {
+  readonly label: string;
+  readonly value: number;
+  readonly unit: string;
+}
+
 export interface CartesianWidgetOptions {
   readonly xAxisLabel: string;
   readonly yAxisLabel: string;
@@ -54,6 +60,7 @@ export interface LineWidget extends BaseWidget {
   readonly data: {
     readonly labels: readonly string[];
     readonly series: readonly ChartSeries[];
+    readonly intervalHoverMetrics?: Readonly<Record<string, readonly IntervalHoverMetric[]>>;
   };
 }
 
