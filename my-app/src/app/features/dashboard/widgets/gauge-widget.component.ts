@@ -25,7 +25,7 @@ interface GaugeBand {
   imports: [WidgetCardComponent, DecimalPipe],
   template: `
     <app-widget-card [title]="widget().title" [subtitle]="widget().subtitle" [meta]="widget().options.unit">
-      <svg viewBox="0 0 320 170" role="img" [attr.aria-label]="widget().title">
+      <svg viewBox="0 0 320 190" role="img" [attr.aria-label]="widget().title">
         <title>{{ gaugeSummary() }}</title>
 
         @for (band of thresholdBands(); track $index) {
@@ -77,20 +77,26 @@ interface GaugeBand {
           </circle>
         }
 
-        <text x="160" y="102" class="value">{{ clampedValue() | number: '1.0-0' }} {{ widget().options.unit }}</text>
-        <text x="160" y="120" class="range">{{ widget().options.min }} - {{ widget().options.max }}</text>
-        <text x="160" y="136" class="percent">{{ utilizationPercent() | number: '1.0-1' }}%</text>
-        <text x="84" y="128" class="edge-label">Min {{ widget().options.min }}</text>
-        <text x="236" y="128" class="edge-label">Max {{ widget().options.max }}</text>
-        @if (widget().data.target !== undefined) {
-          <text x="160" y="151" class="target-label">Target: {{ widget().data.target | number: '1.0-0' }} {{ widget().options.unit }}</text>
-        }
+        <text x="160" y="106" class="value">{{ clampedValue() | number: '1.0-0' }} {{ widget().options.unit }}</text>
       </svg>
 
       <div class="level-meter" aria-label="Level utilization meter">
         <div class="level-meter__track">
           <div class="level-meter__fill" [style.width.%]="utilizationPercent()" [style.background-color]="gaugeColor()"></div>
         </div>
+      </div>
+
+      <div class="gauge-readout" aria-label="Gauge readout">
+        <span>Range: {{ widget().options.min }} - {{ widget().options.max }} {{ widget().options.unit }}</span>
+        <span>Utilization: {{ utilizationPercent() | number: '1.0-1' }}%</span>
+        @if (widget().data.target !== undefined) {
+          <span>Target: {{ widget().data.target | number: '1.0-0' }} {{ widget().options.unit }}</span>
+        }
+      </div>
+
+      <div class="gauge-scale" aria-label="Gauge scale">
+        <span>Min {{ widget().options.min }} {{ widget().options.unit }}</span>
+        <span>Max {{ widget().options.max }} {{ widget().options.unit }}</span>
       </div>
 
       <ul class="threshold-list" aria-label="Gauge thresholds">
@@ -111,7 +117,7 @@ interface GaugeBand {
   styles: `
     svg {
       width: 100%;
-      height: 170px;
+      height: 190px;
     }
 
     .gauge-track {
@@ -164,32 +170,6 @@ interface GaugeBand {
       font-weight: 700;
     }
 
-    .range {
-      fill: #9fb2c8;
-      text-anchor: middle;
-      font-size: 0.75rem;
-    }
-
-    .percent {
-      fill: #e2e8f0;
-      text-anchor: middle;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-
-    .edge-label {
-      fill: #9fb2c8;
-      text-anchor: middle;
-      font-size: 0.64rem;
-    }
-
-    .target-label {
-      fill: #93c5fd;
-      text-anchor: middle;
-      font-size: 0.72rem;
-      font-weight: 600;
-    }
-
     .level-meter {
       margin-top: 0.15rem;
     }
@@ -205,6 +185,30 @@ interface GaugeBand {
       height: 100%;
       border-radius: 999px;
       transition: width 180ms ease;
+    }
+
+    .gauge-scale {
+      margin-top: 0.22rem;
+      display: flex;
+      justify-content: space-between;
+      color: #9fb2c8;
+      font-size: 0.7rem;
+    }
+
+    .gauge-readout {
+      margin-top: 0.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      color: #cbd5e1;
+      font-size: 0.72rem;
+    }
+
+    .gauge-readout span {
+      border: 1px solid rgb(148 163 184 / 30%);
+      border-radius: 999px;
+      padding: 0.08rem 0.48rem;
+      background: rgb(15 23 42 / 35%);
     }
 
     .threshold-list {

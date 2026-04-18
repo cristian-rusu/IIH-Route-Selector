@@ -1,5 +1,5 @@
-import { AsyncPipe, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { AsyncPipe, DatePipe, isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, PLATFORM_ID } from '@angular/core';
 import { catchError, map, of, startWith, Subject, switchMap, tap } from 'rxjs';
 import { AppStatusService } from '../../../core/services/app-status.service';
 import { DashboardPayload } from '../models/dashboard.model';
@@ -30,7 +30,7 @@ interface DashboardViewModel {
         </div>
       </header>
 
-      @if (vm$ | async; as vm) {
+      @if (isBrowser && (vm$ | async); as vm) {
         @if (vm.error) {
           <p class="error-banner" role="alert">{{ vm.error }}</p>
         }
@@ -50,6 +50,8 @@ interface DashboardViewModel {
             </article>
           }
         </section>
+      } @else {
+        <p class="loading-banner" aria-live="polite">Loading dashboard widgets...</p>
       }
     </section>
   `,
@@ -111,7 +113,7 @@ interface DashboardViewModel {
     .widget-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      grid-auto-rows: 420px;
+      grid-auto-rows: 560px;
       gap: 1rem;
       align-items: stretch;
       align-content: start;
@@ -123,7 +125,7 @@ interface DashboardViewModel {
 
     .widget-tile {
       min-width: 0;
-      min-height: 420px;
+      min-height: 560px;
       display: flex;
       overflow: hidden;
     }
@@ -137,10 +139,20 @@ interface DashboardViewModel {
       color: #fecaca;
     }
 
+    .loading-banner {
+      margin: 0;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.6rem;
+      background: rgb(14 116 144 / 20%);
+      border: 1px solid rgb(56 189 248 / 45%);
+      color: #bae6fd;
+      font-size: 0.84rem;
+    }
+
     @media (max-width: 900px) {
       .widget-grid {
         grid-template-columns: 1fr;
-        grid-auto-rows: 420px;
+        grid-auto-rows: 560px;
         max-height: none;
         overflow: visible;
       }
@@ -149,9 +161,11 @@ interface DashboardViewModel {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DashboardPageComponent {
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly dashboardDataSource = inject(DashboardDataSourceService);
   private readonly appStatusService = inject(AppStatusService);
   private readonly refreshTrigger = new Subject<void>();
+  readonly isBrowser = isPlatformBrowser(this.platformId);
 
   readonly vm$ = this.refreshTrigger.pipe(
     startWith(void 0),

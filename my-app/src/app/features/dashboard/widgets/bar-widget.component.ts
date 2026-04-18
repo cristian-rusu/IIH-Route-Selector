@@ -22,6 +22,11 @@ interface CategorySummary {
   readonly dominantValue: number;
 }
 
+interface AxisTick {
+  readonly value: number;
+  readonly y: number;
+}
+
 @Component({
   selector: 'app-bar-widget',
   standalone: true,
@@ -29,8 +34,19 @@ interface CategorySummary {
   template: `
     <app-widget-card [title]="widget().title" [subtitle]="widget().subtitle" [meta]="widget().options.unit">
       <svg viewBox="0 0 320 170" role="img" [attr.aria-label]="widget().title">
+        @for (tick of yAxisTicks(); track tick.value) {
+          <line x1="30" [attr.y1]="tick.y" x2="300" [attr.y2]="tick.y" class="tick-line" />
+          <text x="26" [attr.y]="tick.y + 3" class="tick-label">{{ formatValue(tick.value) }}</text>
+        }
+
         <line x1="30" y1="10" x2="30" y2="145" class="axis" />
         <line x1="30" y1="145" x2="300" y2="145" class="axis" />
+
+        @for (category of categoryLabels(); track category; let categoryIndex = $index) {
+          <text [attr.x]="categoryLabelX(categoryIndex)" y="160" class="tick-label tick-label--x">
+            {{ category }}
+          </text>
+        }
 
         @for (bar of barRects(); track $index) {
           <rect
@@ -65,11 +81,20 @@ interface CategorySummary {
         <span>{{ widget().options.xAxisLabel }}</span>
       </div>
 
-      <ul class="categories" aria-label="Bar categories">
-        @for (category of widget().data.categories; track category) {
-          <li>{{ category }}</li>
-        }
-      </ul>
+      <div class="axis-info" aria-label="Bar axis values">
+        <span>
+          Y ticks:
+          @for (tick of yAxisTicks(); track tick.value) {
+            {{ formatValue(tick.value) }}@if (!$last) {, }
+          }
+        </span>
+        <span>
+          X ticks:
+          @for (category of categoryLabels(); track category) {
+            {{ category }}@if (!$last) {, }
+          }
+        </span>
+      </div>
 
       @if (widget().options.showLegend) {
         <ul class="legend" aria-label="Series legend">
@@ -107,6 +132,21 @@ interface CategorySummary {
       stroke-width: 1;
     }
 
+    .tick-line {
+      stroke: rgb(148 163 184 / 20%);
+      stroke-width: 1;
+    }
+
+    .tick-label {
+      fill: #cbd5e1;
+      font-size: 0.68rem;
+      text-anchor: end;
+    }
+
+    .tick-label--x {
+      text-anchor: middle;
+    }
+
     .bar-value {
       fill: #cbd5e1;
       text-anchor: middle;
@@ -123,14 +163,12 @@ interface CategorySummary {
       margin-top: 0.2rem;
     }
 
-    .categories {
-      list-style: none;
-      margin: 0.3rem 0 0;
-      padding: 0;
-      display: flex;
-      justify-content: space-between;
-      color: #d4deea;
-      font-size: 0.72rem;
+    .axis-info {
+      margin-top: 0.2rem;
+      display: grid;
+      gap: 0.14rem;
+      color: #cbd5e1;
+      font-size: 0.7rem;
     }
 
     .legend {
@@ -184,10 +222,20 @@ export class BarWidgetComponent {
   readonly widget = input.required<BarWidget>();
   readonly palette = ['#60a5fa', '#f97316', '#22c55e', '#facc15'];
 
+  readonly categoryLabels = computed((): readonly string[] => {
+    const categories = this.widget().data.categories;
+    if (categories.length > 0) {
+      return categories;
+    }
+
+    const fallbackLength = this.widget().data.series[0]?.values.length ?? 0;
+    return Array.from({ length: fallbackLength }, (_, index) => `C${index + 1}`);
+  });
+
   readonly categorySummaries = computed((): readonly CategorySummary[] => {
     const widget = this.widget();
 
-    return widget.data.categories.map((category, categoryIndex) => {
+    return this.categoryLabels().map((category, categoryIndex) => {
       let total = 0;
       let dominantSeries = 'n/a';
       let dominantValue = Number.NEGATIVE_INFINITY;
@@ -210,9 +258,23 @@ export class BarWidgetComponent {
     });
   });
 
+  readonly yAxisTicks = computed((): readonly AxisTick[] => {
+    const options = this.widget().options;
+    const tickCount = 5;
+    const step = (options.maxY - options.minY) / (tickCount - 1 || 1);
+
+    return Array.from({ length: tickCount }, (_, index) => {
+      const value = options.minY + step * index;
+      return {
+        value,
+        y: this.yFromValue(value)
+      };
+    }).reverse();
+  });
+
   readonly barRects = computed((): readonly BarRect[] => {
     const widget = this.widget();
-    const categories = widget.data.categories;
+    const categories = this.categoryLabels();
     const series = widget.data.series;
     const result: BarRect[] = [];
     const chartWidth = 270;
@@ -261,5 +323,20 @@ export class BarWidgetComponent {
 
   formatValue(value: number): string {
     return Number.isInteger(value) ? value.toString() : value.toFixed(2);
+  }
+
+  categoryLabelX(categoryIndex: number): number {
+    const categories = this.categoryLabels();
+    const chartWidth = 270;
+    const categoryBandWidth = categories.length ? chartWidth / categories.length : chartWidth;
+    return 30 + categoryIndex * categoryBandWidth + categoryBandWidth / 2;
+  }
+
+  private yFromValue(value: number): number {
+    const options = this.widget().options;
+    const chartHeight = 135;
+    const range = Math.max(1, options.maxY - options.minY);
+    const normalized = Math.min(Math.max((value - options.minY) / range, 0), 1);
+    return 145 - normalized * chartHeight;
   }
 }

@@ -21,6 +21,16 @@ interface HoverPointState {
   readonly details: readonly IntervalHoverMetric[];
 }
 
+interface AxisTick {
+  readonly value: number;
+  readonly y: number;
+}
+
+interface AxisLabel {
+  readonly x: number;
+  readonly label: string;
+}
+
 @Component({
   selector: 'app-line-widget',
   standalone: true,
@@ -29,8 +39,17 @@ interface HoverPointState {
     <app-widget-card [title]="widget().title" [subtitle]="widget().subtitle" [meta]="widget().options.unit">
       <div class="chart-shell">
         <svg viewBox="0 0 320 170" role="img" [attr.aria-label]="widget().title">
+          @for (tick of yAxisTicks(); track tick.value) {
+            <line x1="30" [attr.y1]="tick.y" x2="300" [attr.y2]="tick.y" class="tick-line" />
+            <text x="26" [attr.y]="tick.y + 3" class="tick-label">{{ formatValue(tick.value) }}</text>
+          }
+
           <line x1="30" y1="10" x2="30" y2="145" class="axis" />
           <line x1="30" y1="145" x2="300" y2="145" class="axis" />
+
+          @for (label of xAxisTickLabels(); track label.label + label.x) {
+            <text [attr.x]="label.x" y="160" class="tick-label tick-label--x">{{ label.label }}</text>
+          }
 
           @for (series of widget().data.series; track series.name; let seriesIndex = $index) {
             <polyline
@@ -87,6 +106,21 @@ interface HoverPointState {
         <span>{{ widget().options.xAxisLabel }}</span>
       </div>
 
+      <div class="axis-info" aria-label="Line axis values">
+        <span>
+          Y ticks:
+          @for (tick of yAxisTicks(); track tick.value) {
+            {{ formatValue(tick.value) }}@if (!$last) {, }
+          }
+        </span>
+        <span>
+          X ticks:
+          @for (label of xAxisTickLabels(); track label.label + label.x) {
+            {{ label.label }}@if (!$last) {, }
+          }
+        </span>
+      </div>
+
       @if (widget().options.showLegend) {
         <ul class="legend" aria-label="Series legend">
           @for (series of widget().data.series; track series.name; let seriesIndex = $index) {
@@ -128,6 +162,21 @@ interface HoverPointState {
     .axis {
       stroke: #94a3b8;
       stroke-width: 1;
+    }
+
+    .tick-line {
+      stroke: rgb(148 163 184 / 20%);
+      stroke-width: 1;
+    }
+
+    .tick-label {
+      fill: #cbd5e1;
+      font-size: 0.68rem;
+      text-anchor: end;
+    }
+
+    .tick-label--x {
+      text-anchor: middle;
     }
 
     .trend-line {
@@ -172,6 +221,14 @@ interface HoverPointState {
       color: #9fb2c8;
       font-size: 0.72rem;
       margin-top: 0.2rem;
+    }
+
+    .axis-info {
+      margin-top: 0.2rem;
+      display: grid;
+      gap: 0.14rem;
+      color: #cbd5e1;
+      font-size: 0.7rem;
     }
 
     .legend {
@@ -262,6 +319,45 @@ export class LineWidgetComponent {
     });
   });
 
+  readonly yAxisTicks = computed((): readonly AxisTick[] => {
+    const options = this.widget().options;
+    const tickCount = 5;
+    const step = (options.maxY - options.minY) / (tickCount - 1 || 1);
+
+    return Array.from({ length: tickCount }, (_, index) => {
+      const value = options.minY + step * index;
+      const y = this.buildPoint(value, 0, 1).y;
+      return { value, y };
+    }).reverse();
+  });
+
+  readonly xAxisTickLabels = computed((): readonly AxisLabel[] => {
+    const labels = this.resolvedLabels();
+    if (!labels.length) {
+      return [];
+    }
+
+    const maxLabels = 5;
+    const step = Math.max(1, Math.ceil(labels.length / maxLabels));
+    const ticks: AxisLabel[] = [];
+
+    labels.forEach((label, index) => {
+      const isFirst = index === 0;
+      const isLast = index === labels.length - 1;
+      const matchesStep = index % step === 0;
+      if (!isFirst && !isLast && !matchesStep) {
+        return;
+      }
+
+      ticks.push({
+        x: this.buildPoint(0, index, labels.length).x,
+        label
+      });
+    });
+
+    return ticks;
+  });
+
   buildSeriesPoints(values: readonly number[]): string {
     if (!values.length) {
       return '';
@@ -312,7 +408,7 @@ export class LineWidgetComponent {
   }
 
   showPointTooltip(event: MouseEvent, seriesName: string, value: number, valueIndex: number): void {
-    const labels = this.widget().data.labels;
+    const labels = this.resolvedLabels();
     const interval = labels[valueIndex] ?? `${valueIndex + 1}`;
     const details = this.widget().data.intervalHoverMetrics?.[interval] ?? [];
     const currentTarget = event.currentTarget as SVGCircleElement | null;
@@ -353,5 +449,15 @@ export class LineWidgetComponent {
 
   hidePointTooltip(): void {
     this.hoverPoint.set(null);
+  }
+
+  private resolvedLabels(): readonly string[] {
+    const labels = this.widget().data.labels;
+    if (labels.length > 0) {
+      return labels;
+    }
+
+    const firstSeriesLength = this.widget().data.series[0]?.values.length ?? 0;
+    return Array.from({ length: firstSeriesLength }, (_, index) => `S${index + 1}`);
   }
 }
