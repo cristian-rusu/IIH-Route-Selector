@@ -79,8 +79,8 @@ interface AxisTick {
       <div class="axis-labels">
         <span>
           {{ widget().options.yAxisLabel }}
-          <span class="min-label">Min {{ formatValue(widget().options.minY) }}</span>
-          <span class="max-label">Max {{ formatValue(widget().options.maxY) }}</span>
+          <span>Min {{ formatValue(widget().options.minY) }}</span>
+          <span>Max {{ formatValue(widget().options.maxY) }}</span>
         </span>
         <span>{{ widget().options.xAxisLabel }}</span>
       </div>
@@ -166,27 +166,6 @@ interface AxisTick {
       color: #9fb2c8;
       font-size: 0.72rem;
       margin-top: 0.2rem;
-    }
-
-    .min-label,
-    .max-label {
-      display: inline-block;
-      margin-left: 0.28rem;
-      border-radius: 999px;
-      padding: 0.06rem 0.38rem;
-      font-weight: 700;
-    }
-
-    .min-label {
-      border: 1px solid rgb(34 197 94 / 45%);
-      background: rgb(34 197 94 / 16%);
-      color: #bbf7d0;
-    }
-
-    .max-label {
-      border: 1px solid rgb(239 68 68 / 45%);
-      background: rgb(239 68 68 / 16%);
-      color: #fecaca;
     }
 
     .axis-info {

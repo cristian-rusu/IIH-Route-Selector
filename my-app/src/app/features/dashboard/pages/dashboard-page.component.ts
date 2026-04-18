@@ -113,7 +113,7 @@ interface DashboardViewModel {
     .widget-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      grid-auto-rows: 560px;
+      grid-auto-rows: 640px;
       gap: 1rem;
       align-items: stretch;
       align-content: start;
@@ -125,7 +125,7 @@ interface DashboardViewModel {
 
     .widget-tile {
       min-width: 0;
-      min-height: 560px;
+      min-height: 640px;
       display: flex;
       overflow: hidden;
     }
@@ -152,7 +152,7 @@ interface DashboardViewModel {
     @media (max-width: 900px) {
       .widget-grid {
         grid-template-columns: 1fr;
-        grid-auto-rows: 560px;
+        grid-auto-rows: 640px;
         max-height: none;
         overflow: visible;
       }

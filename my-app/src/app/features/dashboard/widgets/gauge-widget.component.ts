@@ -104,7 +104,7 @@ interface GaugeLegendItem {
 
       <div class="gauge-readout" aria-label="Gauge readout">
         <span [class]="'value-chip ' + statusClassForValue(clampedValue())">Current: {{ clampedValue() | number: '1.0-1' }} {{ widget().options.unit }}</span>
-        <span>Range: <span class="min-label">Min {{ widget().options.min }}</span> <span class="max-label">Max {{ widget().options.max }}</span> {{ widget().options.unit }}</span>
+        <span>Range: Min {{ widget().options.min }} Max {{ widget().options.max }} {{ widget().options.unit }}</span>
         <span [class]="'value-chip ' + statusClassForValue(clampedValue())">Utilization: {{ utilizationPercent() | number: '1.0-1' }}%</span>
         @if (widget().data.target !== undefined) {
           <span [class]="'value-chip ' + statusClassForValue(widget().data.target!)">Target: {{ widget().data.target | number: '1.0-0' }} {{ widget().options.unit }}</span>
@@ -116,8 +116,8 @@ interface GaugeLegendItem {
       </div>
 
       <div class="gauge-scale" aria-label="Gauge scale">
-        <span class="min-label">Min {{ widget().options.min }} {{ widget().options.unit }}</span>
-        <span class="max-label">Max {{ widget().options.max }} {{ widget().options.unit }}</span>
+        <span>Min {{ widget().options.min }} {{ widget().options.unit }}</span>
+        <span>Max {{ widget().options.max }} {{ widget().options.unit }}</span>
       </div>
 
       <ul class="threshold-list" aria-label="Gauge thresholds">
@@ -230,6 +230,7 @@ interface GaugeLegendItem {
       padding: 0.2rem 0.36rem;
       background: rgb(15 23 42 / 35%);
       min-width: 0;
+      white-space: nowrap;
     }
 
     .status-legend strong {
@@ -252,26 +253,6 @@ interface GaugeLegendItem {
       font-size: 0.7rem;
     }
 
-    .min-label,
-    .max-label {
-      display: inline-block;
-      border-radius: 999px;
-      padding: 0.06rem 0.4rem;
-      font-weight: 700;
-    }
-
-    .min-label {
-      border: 1px solid rgb(34 197 94 / 45%);
-      background: rgb(34 197 94 / 16%);
-      color: #bbf7d0;
-    }
-
-    .max-label {
-      border: 1px solid rgb(239 68 68 / 45%);
-      background: rgb(239 68 68 / 16%);
-      color: #fecaca;
-    }
-
     .gauge-readout {
       margin-top: 0.25rem;
       display: flex;
@@ -286,6 +267,7 @@ interface GaugeLegendItem {
       border-radius: 999px;
       padding: 0.08rem 0.48rem;
       background: rgb(15 23 42 / 35%);
+      white-space: nowrap;
     }
 
     .value-chip {
@@ -360,6 +342,7 @@ interface GaugeLegendItem {
       border-color: rgb(239 68 68 / 55%);
       background: rgb(239 68 68 / 18%);
       color: #fecaca;
+      white-space: nowrap;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -387,14 +370,14 @@ export class GaugeWidgetComponent {
       return '#22c55e';
     }
 
-    const badStart = thresholds[thresholds.length - 2].value;
-    const dangerStart = thresholds[thresholds.length - 1].value;
+    const dangerLimit = thresholds[0].value;
+    const badLimit = thresholds[1].value;
 
-    if (value >= dangerStart) {
+    if (value < dangerLimit) {
       return '#ef4444';
     }
 
-    if (value >= badStart) {
+    if (value < badLimit) {
       return '#f59e0b';
     }
 
@@ -410,17 +393,17 @@ export class GaugeWidgetComponent {
     }
 
     if (thresholds.length < 2) {
-      return value >= thresholds[0].value ? 'Danger' : 'Good';
+      return value < thresholds[0].value ? 'Danger' : 'Good';
     }
 
-    const badStart = thresholds[thresholds.length - 2].value;
-    const dangerStart = thresholds[thresholds.length - 1].value;
+    const dangerLimit = thresholds[0].value;
+    const badLimit = thresholds[1].value;
 
-    if (value >= dangerStart) {
+    if (value < dangerLimit) {
       return 'Danger';
     }
 
-    if (value >= badStart) {
+    if (value < badLimit) {
       return 'Bad';
     }
 
@@ -440,13 +423,13 @@ export class GaugeWidgetComponent {
       ];
     }
 
-    const badStart = thresholds[thresholds.length - 2].value;
-    const dangerStart = thresholds[thresholds.length - 1].value;
+    const dangerLimit = thresholds[0].value;
+    const badLimit = thresholds[1].value;
 
     return [
-      { label: 'Good', color: '#22c55e', rangeLabel: this.rangeLabel(min, badStart) },
-      { label: 'Bad', color: '#f59e0b', rangeLabel: this.rangeLabel(badStart, dangerStart) },
-      { label: 'Danger', color: '#ef4444', rangeLabel: this.rangeLabel(dangerStart, max) }
+      { label: 'Danger', color: '#ef4444', rangeLabel: this.rangeLabel(min, dangerLimit) },
+      { label: 'Bad', color: '#f59e0b', rangeLabel: this.rangeLabel(dangerLimit, badLimit) },
+      { label: 'Good', color: '#22c55e', rangeLabel: this.rangeLabel(badLimit, max) }
     ];
   });
 
@@ -601,11 +584,11 @@ export class GaugeWidgetComponent {
       return '#22c55e';
     }
 
-    if (index === totalSegments - 1) {
+    if (index === 0) {
       return '#ef4444';
     }
 
-    if (index === totalSegments - 2) {
+    if (index === 1) {
       return '#f59e0b';
     }
 
@@ -630,13 +613,13 @@ export class GaugeWidgetComponent {
       return 'value-good';
     }
 
-    const badStart = thresholds[thresholds.length - 2].value;
-    const dangerStart = thresholds[thresholds.length - 1].value;
-    if (value >= dangerStart) {
+    const dangerLimit = thresholds[0].value;
+    const badLimit = thresholds[1].value;
+    if (value < dangerLimit) {
       return 'value-danger';
     }
 
-    if (value >= badStart) {
+    if (value < badLimit) {
       return 'value-bad';
     }
 
